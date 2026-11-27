@@ -68,6 +68,9 @@ Frontend (TypeScript, React):
 
 ## Docker notes
 
-- The container keeps its own `node_modules` in a Docker volume, which is not visible from the host. Frontend dependencies are therefore installed on both sides: inside the container, which runs the dev server, and in `frontend/` on the host, where editors read them for type information.
+- The frontend image is based on Alpine, which uses the musl C library, while the host uses glibc. Some packages under Vite, such as `esbuild` and `rollup`, ship a binary compiled for one or the other, so dependencies installed on the host do not run inside the container.
+- The bind mount `./frontend:/app` hides the `node_modules` built into the image. The anonymous volume declared on `/app/node_modules` in `docker-compose.yml` restores it: being mounted deeper, it takes precedence, and Docker initialises it from the image the first time it is created.
+- Frontend dependencies therefore exist in two independent copies: the volume, used by the dev server inside the container, and `frontend/node_modules` on the host, read by editors for type information. A new package has to be installed on both sides, or one of them falls behind.
 - After rebuilding the frontend image, recreate the anonymous volume that holds `node_modules`, otherwise the container keeps the old one: `docker compose up -d --build --renew-anon-volumes`.
 - The production Dockerfile, still to be written, uses `npm ci` instead of `npm install`, so builds install the versions locked in `package-lock.json`.
+- A glibc base image, such as `node:22-bookworm-slim`, would in principle make the host copy usable inside the container and remove the need for the anonymous volume, at the cost of requiring Node on the host to start the project. Untested, not adopted; worth revisiting when the production Dockerfile is written.
