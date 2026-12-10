@@ -33,7 +33,9 @@ return new class extends Migration
         });
 
         DB::statement("ALTER TABLE locations ADD CONSTRAINT chk_locations_coordinates
-        CHECK (`type` <> 'rack' OR (`aisle` IS NOT NULL AND `bay` IS NOT NULL AND `level` IS NOT NULL))");
+        CHECK (
+        ( (`type` <> 'rack') AND (`aisle` IS NULL AND `bay` IS NULL AND `level` IS NULL) )
+        OR ( (`type` = 'rack') AND (`aisle` IS NOT NULL AND `bay` IS NOT NULL AND `level` IS NOT NULL) ))");
     }
 
     /**

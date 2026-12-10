@@ -30,7 +30,9 @@ return new class extends Migration
             $table->dateTime('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
-        DB::statement("ALTER TABLE partners ADD CONSTRAINT chk_partners_type CHECK (`role` <> 'customer' OR `type` IS NOT NULL)");
+        DB::statement("ALTER TABLE partners ADD CONSTRAINT chk_partners_type CHECK (
+        (`role` = 'customer' AND `type` IS NOT NULL)
+        OR (`role` <> 'customer' AND `type` IS NULL))");
     }
 
     /**

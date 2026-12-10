@@ -37,7 +37,8 @@ return new class extends Migration
         });
 
         DB::statement("ALTER TABLE issues ADD CONSTRAINT chk_issues_resolution CHECK (
-        `status` IN ('open', 'in_progress') OR `resolved_by` IS NOT NULL)");
+        ( (`status` IN ('resolved', 'closed')) AND (`resolved_by` IS NOT NULL) )
+        OR ( (`status` IN ('open', 'in_progress')) AND (`resolved_by` IS NULL) ))");
     }
 
     /**
