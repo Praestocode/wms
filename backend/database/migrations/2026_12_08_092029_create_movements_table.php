@@ -55,6 +55,19 @@ return new class extends Migration
 
         DB::statement('ALTER TABLE movements ADD CONSTRAINT chk_movements_sides CHECK (
         COALESCE(`origin_carton_id`, `origin_location_id`, `origin_lpn_id`, `dest_carton_id`, `dest_location_id`, `dest_lpn_id`) IS NOT NULL)');
+
+        DB::statement('ALTER TABLE movements ADD CONSTRAINT chk_movements_carton_distinct CHECK (
+        `origin_carton_id` <> `dest_carton_id`)');
+
+        DB::statement('ALTER TABLE movements ADD CONSTRAINT chk_movements_lpn_distinct CHECK (
+        `origin_lpn_id` <> `dest_lpn_id`)');
+
+        DB::statement('ALTER TABLE movements ADD CONSTRAINT chk_movements_location_distinct CHECK (
+        `origin_location_id` <> `dest_location_id`)');
+
+        DB::statement('ALTER TABLE movements ADD CONSTRAINT chk_movements_lpn_sides CHECK (
+        (`lpn_id` IS NULL)
+        OR (`origin_lpn_id` IS NULL AND `dest_lpn_id` IS NULL))');
     }
 
     /**
